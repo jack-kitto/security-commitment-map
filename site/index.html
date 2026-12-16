@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Commitment Map: what each level of security commitment takes</title>
+  <meta name="description" content="A free, open-source map of what each level of security commitment costs, requires and leaves exposed, tailored to your stack. Essential Eight, ISO 27001, SOC 2, Cyber Essentials, CIS, NIST and more.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#E8C766">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#map" data-scroll="map">Skip to the map</a>
+<div class="shell" id="top">
+  <header class="topbar">
+    <a class="brand" href="#" data-scroll="top" aria-label="Security Commitment Map home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 20V14h6V8h6V3h6"/></svg></span>
+      <span>Security<br>Commitment Map<span class="brand-dot">.</span></span>
+    </a>
+    <nav class="top-links" aria-label="Sections">
+      <a href="#map" data-scroll="map">Map</a>
+      <a href="#work" data-scroll="work">Work items</a>
+      <a href="#tools" data-scroll="tools">Tools</a>
+      <a href="#frameworks" data-scroll="frameworks">Frameworks</a>
+      <a href="#field-notes" data-scroll="field-notes">Field notes</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn ghost" id="editSetup" type="button">Edit setup</button>
+      <button class="btn" id="share" type="button">Copy share link</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Make security<br><em>mean something.</em></h1>
+      <p class="intro">What does taking security seriously actually ask of you? Explore the work, ownership and ongoing cost behind each level of commitment. See what it protects, and what remains exposed.</p>
+      <div class="hero-actions"><button class="btn" id="startSetup" type="button">Build your map <span aria-hidden="true">↗</span></button><a href="#map" data-scroll="map">Explore the example</a></div>
+      <p class="hero-footnote">Free and open source. No account. Built for organisations of any size.</p>
+    </div>
+    <aside class="profile-card" aria-label="Your setup">
+      <div class="profile-label"><span class="label" id="profileLabel">Your setup</span><span class="profile-symbol" aria-hidden="true">↗</span></div>
+      <p id="profileSummary">Answer five short questions to tailor the map.</p>
+      <div class="chips" id="profileChips"></div>
+      <button class="btn small" id="editSetup2" type="button">Change answers</button>
+    </aside>
+  </section>
+
+  <main id="map">
+    <div class="map-intro"><h2>The commitment ladder</h2><p>Each step adds to the last. Explore what changes, then choose what to commit to. There is no step called “secure”.</p></div>
+    <p class="example-notice" id="exampleNotice" hidden>You are exploring an example organisation. <button class="lnk" id="tailorMap" type="button">Use your own setup</button> to see the work that applies to you.</p>
+    <section class="ladder-scroll" id="ladderScroll" aria-label="Explore commitment levels">
+      <div class="ladder-stage" id="ladderStage">
+        <div class="ladder-topline"><span>Seven levels. Cumulative commitment.</span><a href="#plan" data-scroll="plan">Skip to your plan <span aria-hidden="true">↘</span></a></div>
+        <div class="ladder-content">
+          <div class="ladder-preview">
+            <p class="ladder-preview-label" id="ladderPreviewLabel">Previewing level 02</p>
+            <div id="ladderCopy"><h3 id="ladderTitle"></h3><p id="ladderDescription"></p></div>
+            <div class="ladder-facts" id="ladderFacts"></div>
+            <button class="btn ladder-apply" id="applyLevel" type="button">Use this level <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="ladder-visual">
+            <div class="ladder-diagram">
+              <div class="ladder-stops" id="stops" role="group" aria-label="Preview a commitment level"></div>
+              <svg class="ladder-track" id="ladderTrack" viewBox="0 0 700 360" aria-hidden="true"><path class="ladder-path-base" id="ladderPathBase"/><path class="ladder-path-fill" id="ladderPath" pathLength="1"/><circle class="ladder-marker" id="ladderMarker" r="8" cx="250" cy="188"/></svg>
+            </div>
+            <label class="ladder-mobile-choice" for="levelChoice">Choose a commitment level<select id="levelChoice"></select></label>
+            <div class="ladder-axis"><span>What you already do</span><span>More ownership, effort and assurance</span></div>
+          </div>
+        </div>
+        <div class="ladder-bottomline">
+          <span class="ladder-scroll-hint"><svg width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 1v14M2 10l5 5 5-5"/></svg> Scroll to climb, or choose a step</span><button class="lnk ladder-resume" id="resumeLadder" type="button" hidden>Resume scroll preview</button>
+          <div class="ladder-range"><label for="lvl">Preview level</label><input id="lvl" type="range" min="0" max="6" step="1" value="2" aria-describedby="ladderTitle"></div>
+          <span id="ladderChosen"></span>
+        </div>
+        <div class="ladder-scroll-meter" aria-hidden="true"><span id="ladderMeter"></span></div>
+      </div>
+    </section>
+
+    <div class="plan-heading" id="plan"><h2>Your commitment plan</h2><span class="level-number" id="lvlnum"></span></div>
+    <section class="level-card" aria-live="polite">
+      <div>
+        <h2 id="lvlname"></h2>
+        <p id="lvldesc"></p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <details class="delta-disclosure" open><summary>What this step adds</summary><section class="delta" id="delta" aria-live="polite"></section></details>
+
+    <div class="grid3">
+      <section class="panel"><h3>Decisions leadership makes</h3><div id="decisions"></div></section>
+      <section class="panel"><h3>What it costs</h3><div id="cost"></div></section>
+      <section class="panel risky"><h3>Risks still open</h3><div id="risks"></div></section>
+    </div>
+
+    <p class="map-caveat">This is a planning map, not an assessment. Included work is a commitment to implement and maintain it. Coverage estimates do not establish compliance.</p>
+    <section class="block" id="fwBlock">
+      <div class="block-head">
+        <h3>Where this gets you</h3>
+        <label class="toggle"><input type="checkbox" id="showAllFw"> Show all frameworks</label>
+      </div>
+      <div id="fw"></div>
+      <p class="fine">Coverage is the share of mapped work items included for each control group, averaged. Click a framework to see its controls.</p>
+    </section>
+
+    <section class="block" id="work">
+      <div class="block-head">
+        <h3 id="itemcount">Work items</h3>
+        <div class="row-actions">
+          <label class="toggle"><input type="checkbox" id="showOut" checked> Show what's left out</label>
+          <button class="btn small ghost" id="exportMd" type="button">Copy as Markdown</button>
+          <button class="btn small ghost" id="exportCsv" type="button">Download CSV</button>
+          <button class="btn small ghost" id="print" type="button">Print / PDF</button>
+        </div>
+      </div>
+      <p class="fine">Open any item for a step-by-step guide, templates and resources. Tick anything you already do and it counts from level 00. Tool chips open details and free alternatives; a green dot means free or open source.</p>
+      <div id="items"></div>
+    </section>
+  </main>
+
+  <section class="field-notes" id="field-notes" aria-labelledby="notesTitle">
+    <div class="notes-heading"><h2 id="notesTitle">Feeling secure.<br><em>Being secure.</em></h2><p>Security becomes useful when you can say what you are protecting, what could harm it, and what you are doing about it.</p></div>
+    <div class="notes-body"><article><h3>Secure what, against whom?</h3><p>A customer database, the ability to pay staff, access to your domain. Start with what you cannot afford to lose. Your systems and data change which work belongs on your map.</p></article><article><h3>Every layer has a job.</h3><p>MFA makes account theft harder. Limited access constrains the damage. Monitoring helps you notice. Tested backups help you recover. Each helps at a different point; none replaces the others.</p></article><article><h3>Buying a tool is the beginning.</h3><p>A subscription needs someone to configure it, check it and keep it working. That is why this map shows decisions and ongoing commitment alongside tools and free alternatives.</p></article><article><h3>Ask what would prove it works.</h3><p>Restore a backup. Revoke a former employee's sessions. Check who can change your domain. Every guide has a “done when” check to turn an intention into something you can verify.</p></article></div>
+  </section>
+  <section class="block" id="tools">
+    <div class="block-head">
+      <div>
+        <h2 class="section-title">Tools, products and free guides</h2>
+      </div>
+      <input class="search" id="toolSearch" type="search" placeholder="Search tools…" aria-label="Search tools">
+    </div>
+    <p class="directory-intro">Start with the practice you need to maintain, then choose what helps. A product listing is not a recommendation to buy it.</p>
+    <div class="filters" id="toolCats" role="group" aria-label="Tool categories"></div>
+    <div class="filters" id="toolKinds" role="group" aria-label="Tool type"></div>
+    <label class="toggle fitsToggle"><input type="checkbox" id="fitsOnly" checked> Only tools that fit my stack</label>
+    <div class="tool-grid" id="toolGrid"></div>
+    <p class="fine">No sponsored placements. Listing a product isn't an endorsement; we list what helps with each work item. Logos are fetched from each site's favicon.</p>
+  </section>
+
+  <section class="block" id="frameworks">
+    <h2 class="section-title">Frameworks and how they're modelled</h2>
+    <p class="intro small">Star the ones you're aiming for. Each is mapped coarsely onto work items; always read the primary source before you rely on it.</p>
+    <div class="fw-grid" id="fwGrid"></div>
+  </section>
+
+  <footer class="block about" id="about">
+    <div>
+      <h2 class="section-title">This is a map, not an assessment</h2>
+      <p>Status is self-reported and coverage is an estimate from a coarse mapping, not a certification or professional advice. Costs are relative tags, never prices: check current pricing yourself. Framework names belong to their publishers; requirements are paraphrased and linked to the primary source with the version we mapped against.</p>
+      <p>Everything runs in your browser. Your answers are stored in this browser and in the share link only; nothing is sent to a server. Tool logos are loaded from DuckDuckGo's favicon service.</p>
+    </div>
+    <div>
+      <h3>Keep the map honest</h3>
+      <p>Frameworks, work items, guides, templates and tools are plain data files in <code>site/data/</code>. Spot something wrong or out of date? Open an issue or pull request with the primary source.</p>
+      <p class="fine" id="dataStats"></p>
+    </div>
+  </footer>
+</div>
+
+<dialog id="wizard" aria-labelledby="wizTitle">
+  <form method="dialog" id="wizForm">
+    <div class="wiz-head">
+      <div>
+        <p class="step-label" id="wizStep"></p>
+        <h2 id="wizTitle"></h2>
+        <p class="wiz-sub" id="wizSub"></p>
+      </div>
+      <button type="button" class="btn ghost small" id="wizClose" aria-label="Close setup">Close</button>
+      <div class="dots" id="wizDots" aria-hidden="true"></div>
+    </div>
+    <div class="wiz-body" id="wizBody"></div>
+    <div class="wiz-foot">
+      <button class="btn ghost" type="button" id="wizExample">Use an example</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" type="button" id="wizBack">Back</button>
+      <button class="btn" type="button" id="wizNext" autofocus>Next</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="drawer" class="drawer" aria-label="Details">
+  <div class="drawer-bar">
+    <button type="button" class="btn small ghost" data-close aria-label="Close details">← Back to map</button>
+    <span class="eyebrow muted">Esc to close</span>
+  </div>
+  <div class="drawer-body" id="drawerBody" tabindex="-1"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p class="noscript">This interactive map needs JavaScript. Enable it to tailor the work and explore the guides. Your answers stay in your browser and any share link you create.</p></noscript>
+<script src="data/frameworks.js"></script>
+<script src="data/tools.js"></script>
+<script src="data/items.js"></script>
+<script src="data/templates.js"></script>
+<script src="data/guides.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

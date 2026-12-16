@@ -1,0 +1,195 @@
+// Framework packs. Each control is a coarse grouping we map work items onto; it is NOT the full
+// requirement text. Always link the primary source and say which version the mapping was made against.
+// `when` limits a framework to profiles where it applies (see PREDICATES in app.js).
+// `includes` means every item that counts toward that framework also counts toward this one.
+window.SCM = window.SCM || {};
+SCM.FRAMEWORKS = [
+  {
+    id: "e8ml1", about: "ASD's eight prioritised strategies against the most common cyber threats. Maturity Level 1 targets opportunistic attackers using commodity tools. It's the baseline asked of Australian government agencies and, increasingly, their suppliers.", short: "E8 ML1", name: "Essential Eight · Maturity Level 1",
+    publisher: "Australian Signals Directorate (ASD)", version: "Maturity model, November 2023", region: "AU",
+    source: "https://www.cyber.gov.au/publication/essential-eight-maturity-model",
+    note: "Designed for Microsoft Windows networks. Controls that can't apply to your stack are marked n/a, not met.",
+    controls: [
+      { id: "appctl", name: "Application control" },
+      { id: "patchapp", name: "Patch applications" },
+      { id: "macros", name: "Configure Microsoft Office macro settings" },
+      { id: "harden", name: "User application hardening" },
+      { id: "admin", name: "Restrict administrative privileges" },
+      { id: "patchos", name: "Patch operating systems" },
+      { id: "mfa", name: "Multi-factor authentication" },
+      { id: "backup", name: "Regular backups" },
+    ],
+  },
+  {
+    id: "e8ml2", about: "Maturity Level 2 targets attackers who invest more time and use phishing and stolen credentials deliberately. Often requested of suppliers to government and critical infrastructure.", short: "E8 ML2", name: "Essential Eight · Maturity Level 2", includes: "e8ml1",
+    publisher: "Australian Signals Directorate (ASD)", version: "Maturity model, November 2023", region: "AU",
+    source: "https://www.cyber.gov.au/publication/essential-eight-maturity-model",
+    note: "Builds on ML1: tighter patch windows, phishing-resistant MFA, privileged access expiry and central logging.",
+    controls: [
+      { id: "appctl", name: "Application control" },
+      { id: "patchapp", name: "Patch applications" },
+      { id: "macros", name: "Configure Microsoft Office macro settings" },
+      { id: "harden", name: "User application hardening" },
+      { id: "admin", name: "Restrict administrative privileges" },
+      { id: "patchos", name: "Patch operating systems" },
+      { id: "mfa", name: "Multi-factor authentication" },
+      { id: "backup", name: "Regular backups" },
+    ],
+  },
+  {
+    id: "ce", about: "A UK government-backed scheme certifying five basic controls that block most common internet attacks. Required for many UK central government contracts that handle personal information.", short: "Cyber Essentials", name: "Cyber Essentials",
+    publisher: "UK National Cyber Security Centre (NCSC) / IASME", version: "Requirements for IT infrastructure (check current version)", region: "UK",
+    source: "https://www.ncsc.gov.uk/cyberessentials/overview",
+    note: "Five technical controls. Certification is a verified self-assessment; Cyber Essentials Plus adds a hands-on audit.",
+    controls: [
+      { id: "firewall", name: "Firewalls" },
+      { id: "config", name: "Secure configuration" },
+      { id: "access", name: "User access control" },
+      { id: "malware", name: "Malware protection" },
+      { id: "updates", name: "Security update management" },
+    ],
+  },
+  {
+    id: "cis", about: "A prioritised, practical set of safeguards. IG1 is 'essential cyber hygiene', the minimum every organisation should do, and a good neutral baseline if no regulator dictates one.", short: "CIS IG1", name: "CIS Controls v8.1 · Implementation Group 1",
+    publisher: "Center for Internet Security", version: "v8.1 (June 2024)", region: "Global",
+    source: "https://www.cisecurity.org/controls/implementation-groups/ig1",
+    note: "IG1 is 'essential cyber hygiene': 56 safeguards across the 15 controls listed here (13, 16 and 18 start at IG2).",
+    controls: [
+      { id: "c1", name: "1 · Inventory of enterprise assets" },
+      { id: "c2", name: "2 · Inventory of software assets" },
+      { id: "c3", name: "3 · Data protection" },
+      { id: "c4", name: "4 · Secure configuration" },
+      { id: "c5", name: "5 · Account management" },
+      { id: "c6", name: "6 · Access control management" },
+      { id: "c7", name: "7 · Continuous vulnerability management" },
+      { id: "c8", name: "8 · Audit log management" },
+      { id: "c9", name: "9 · Email and web browser protections" },
+      { id: "c10", name: "10 · Malware defenses" },
+      { id: "c11", name: "11 · Data recovery" },
+      { id: "c12", name: "12 · Network infrastructure management" },
+      { id: "c14", name: "14 · Security awareness and skills training" },
+      { id: "c15", name: "15 · Service provider management" },
+      { id: "c17", name: "17 · Incident response management" },
+    ],
+  },
+  {
+    id: "csf", about: "A widely used way to organise and explain a security programme in six functions. Useful for board reporting and for mapping between other frameworks.", short: "NIST CSF", name: "NIST Cybersecurity Framework 2.0",
+    publisher: "US National Institute of Standards and Technology", version: "2.0 (February 2024)", region: "Global",
+    source: "https://www.nist.gov/cyberframework",
+    note: "Outcome-based. We map items to the six functions; CSF itself doesn't prescribe controls.",
+    controls: [
+      { id: "gv", name: "Govern" }, { id: "id", name: "Identify" }, { id: "pr", name: "Protect" },
+      { id: "de", name: "Detect" }, { id: "rs", name: "Respond" }, { id: "rc", name: "Recover" },
+    ],
+  },
+  {
+    id: "iso", about: "The international standard for an information security management system. Certifiable by accredited auditors and common in enterprise and international procurement.", short: "ISO 27001", name: "ISO/IEC 27001",
+    publisher: "ISO / IEC", version: "2022 (with 2024 amendment)", region: "Global",
+    source: "https://www.iso.org/standard/27001",
+    note: "Certifiable. Clauses 4–10 are the management system; Annex A has 93 controls in four themes, grouped here by theme.",
+    controls: [
+      { id: "isms", name: "Clauses 4–10 · Management system" },
+      { id: "a5", name: "A.5 · Organisational controls" },
+      { id: "a6", name: "A.6 · People controls" },
+      { id: "a7", name: "A.7 · Physical controls" },
+      { id: "a8", name: "A.8 · Technological controls" },
+    ],
+  },
+  {
+    id: "soc2", about: "An attestation report by a CPA firm on your controls, standard in US B2B SaaS sales. Type I checks design at a point in time; Type II tests operation over months.", short: "SOC 2", name: "SOC 2 · Security (Common Criteria)",
+    publisher: "AICPA", version: "Trust Services Criteria 2017 (revised points of focus 2022)", region: "US",
+    source: "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services",
+    note: "An auditor's report, not a certificate. Only the Security category (CC1–CC9) is modelled.",
+    controls: [
+      { id: "cc1", name: "CC1 · Control environment" },
+      { id: "cc2", name: "CC2 · Communication and information" },
+      { id: "cc3", name: "CC3 · Risk assessment" },
+      { id: "cc4", name: "CC4 · Monitoring activities" },
+      { id: "cc5", name: "CC5 · Control activities" },
+      { id: "cc6", name: "CC6 · Logical and physical access" },
+      { id: "cc7", name: "CC7 · System operations" },
+      { id: "cc8", name: "CC8 · Change management" },
+      { id: "cc9", name: "CC9 · Risk mitigation" },
+    ],
+  },
+  {
+    id: "privacy", about: "Australia's main privacy law, built on 13 Australian Privacy Principles, plus mandatory notification of eligible data breaches to the OAIC and affected people.", short: "Privacy Act", name: "Privacy Act 1988 + Notifiable Data Breaches",
+    publisher: "Office of the Australian Information Commissioner (OAIC)", version: "Privacy Act 1988 as amended (2024)", region: "AU",
+    source: "https://www.oaic.gov.au/privacy/australian-privacy-principles",
+    note: "Many businesses under $3M turnover are exempt, but health service providers and some others are not. Check your obligations.",
+    controls: [
+      { id: "app1", name: "APP 1 · Open and transparent management" },
+      { id: "app8", name: "APP 8 · Cross-border disclosure" },
+      { id: "app11", name: "APP 11 · Security of personal information" },
+      { id: "ndb", name: "Notifiable Data Breaches scheme" },
+    ],
+  },
+  {
+    id: "gdpr", about: "EU data protection law, retained in the UK as UK GDPR. Applies when you process personal data of people in the EU or UK, wherever you're based.", short: "GDPR", name: "GDPR / UK GDPR (security & accountability)",
+    publisher: "European Union / UK ICO", version: "Regulation (EU) 2016/679", region: "EU/UK",
+    source: "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    note: "Only the security and accountability articles are modelled, not lawful basis or data subject rights.",
+    controls: [
+      { id: "art13", name: "Art. 12–14 · Transparency" },
+      { id: "art25", name: "Art. 25 · Data protection by design" },
+      { id: "art28", name: "Art. 28 · Processors" },
+      { id: "art30", name: "Art. 30 · Records of processing" },
+      { id: "art32", name: "Art. 32 · Security of processing" },
+      { id: "art33", name: "Art. 33–34 · Breach notification" },
+      { id: "art35", name: "Art. 35 · Impact assessments" },
+    ],
+  },
+  {
+    id: "ssdf", about: "High-level secure software development practices from NIST. US federal software suppliers attest to it; elsewhere it's a good shape for a secure development lifecycle.", short: "NIST SSDF", name: "NIST Secure Software Development Framework", when: "builds",
+    publisher: "US National Institute of Standards and Technology", version: "SP 800-218 v1.1", region: "Global",
+    source: "https://csrc.nist.gov/pubs/sp/800/218/final",
+    controls: [
+      { id: "po", name: "PO · Prepare the organisation" },
+      { id: "ps", name: "PS · Protect the software" },
+      { id: "pw", name: "PW · Produce well-secured software" },
+      { id: "rv", name: "RV · Respond to vulnerabilities" },
+    ],
+  },
+  {
+    id: "asvs", about: "A detailed, testable list of security requirements for web applications and APIs, used as a development checklist and as the basis for security testing.", short: "OWASP ASVS", name: "OWASP Application Security Verification Standard", when: "web",
+    publisher: "OWASP", version: "5.0 (May 2025)", region: "Global",
+    source: "https://asvs.owasp.org/",
+    note: "Three verification levels. Level 3 is for the highest-risk apps only, so it's n/a unless you hold health or payment data.",
+    controls: [
+      { id: "l1", name: "Level 1 · Baseline" },
+      { id: "l2", name: "Level 2 · Apps handling sensitive data" },
+      { id: "l3", name: "Level 3 · Highest assurance", when: "highrisk" },
+    ],
+  },
+  {
+    id: "masvs", about: "The mobile counterpart to ASVS, with a testing guide (MASTG) explaining how to verify each requirement on iOS and Android.", short: "OWASP MASVS", name: "OWASP Mobile Application Security Verification Standard", when: "mobile",
+    publisher: "OWASP", version: "MASVS v2 with MAS testing profiles", region: "Global",
+    source: "https://mas.owasp.org/MASVS/",
+    controls: [
+      { id: "l1", name: "MAS-L1 · Baseline" },
+      { id: "l2", name: "MAS-L2 · Defence in depth" },
+      { id: "r", name: "MAS-R · Resilience (anti-tampering)", when: "highrisk" },
+    ],
+  },
+  {
+    id: "slsa", about: "Supply-chain Levels for Software Artifacts: increasing guarantees that what you ship was built from the source you think, by the process you think.", short: "SLSA", name: "SLSA · Build track", when: "builds",
+    publisher: "OpenSSF", version: "v1.1", region: "Global",
+    source: "https://slsa.dev/spec/v1.1/levels",
+    controls: [
+      { id: "b1", name: "Build L1 · Provenance exists" },
+      { id: "b2", name: "Build L2 · Hosted build, signed provenance" },
+      { id: "b3", name: "Build L3 · Hardened builds" },
+    ],
+  },
+];
+
+// Frameworks pre-selected from the questionnaire. People can change them afterwards.
+SCM.DEFAULT_GOALS = {
+  au: ["e8ml1", "e8ml2", "privacy", "iso"],
+  nz: ["cis", "csf", "iso"],
+  uk: ["ce", "gdpr", "cis", "iso"],
+  eu: ["gdpr", "iso", "cis"],
+  us: ["soc2", "csf", "cis"],
+  other: ["cis", "csf", "iso"],
+};
+SCM.BUILDER_GOALS = ["ssdf", "asvs", "masvs", "slsa"];
