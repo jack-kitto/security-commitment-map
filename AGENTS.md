@@ -9,7 +9,10 @@ Security framed as a leadership choice with visible trade-offs, not a checklist:
 ## Rules
 
 - **Accuracy.** Framework content comes from primary sources; every framework carries `source` and `version`. Mappings are coarse and labelled as such.
-- **No invented prices.** Relative cost tags only.
+- **Scope access before device controls.** Classify what a role can read or change, including source integrity, CI, release and identity authority. Limited low-risk BYOD can have lighter controls; do not imply every developer or personal device universally requires MDM/EDR. Framework and contractual scope still apply.
+- **Cloud is not a BYOD escape hatch.** Never present cloud workspaces as a substitute for the connecting device controls. Keep device ownership, physical-device security, application hosting and dedicated admin hardware distinct. ASD's dedicated-workstation flexibility does not exempt unmanaged personal clients.
+- **Outcomes before products.** Separate security requirements from implementation examples. Give viable alternatives and their limits. Do not require a subscription, product, certification or fixed cadence unless the target requirement does. Carry the same distinction into setup questions, completion criteria, templates and cost tags.
+- **No invented prices.** Work items use relative tags. The stack builder may use dated, linked primary-source prices with explicit currency, plan, unit and commitment terms. Unpriced products and operating costs remain unknown until the user enters a budget. Never treat product selection as completed controls.
 - **Not advice or an assessment.** Keep the self-reported disclaimer visible.
 - **No sponsored placements.** Tools are listed because a work item needs them.
 - **Free path first.** Every paid tool needs an `ALTERNATIVES` entry: free/OSS alternatives, or a note explaining why there's none (audits, insurance, hardware).
@@ -27,4 +30,4 @@ Security framed as a leadership choice with visible trade-offs, not a checklist:
 
 ## Not yet
 
-Ticket export (Linear/Jira/GitHub), saved maps, progress over time, MSP white-labelling, maintained price tables. Build only when validated.
+Ticket export (Linear/Jira/GitHub), saved maps, progress over time, MSP white-labelling, automatic price feeds. Build only when validated.

@@ -55,12 +55,17 @@ for (const f of FRAMEWORKS) for (const c of f.controls) {
   const hit = ITEMS.some((it) => (it.covers[f.id] || []).includes(c.id) || (f.includes && (it.covers[f.includes] || []).includes(c.id)));
   if (!hit) err(`${f.id}/${c.id}: no work item covers this control`);
 }
+// Level 6 is outside verification only; technical controls belong in earlier levels.
+for (const it of ITEMS) if (it.level === 6 && !it.attests?.length && it.id !== "pentest") err(`item ${it.id}: level 6 is for certification and independent testing only`);
+
 // Guides, templates, alternatives
 const usedTemplates = new Set();
 for (const [id, g] of Object.entries(GUIDES)) {
   if (!ITEMS.some((i) => i.id === id)) err(`guide ${id}: no such item`);
   for (const t of g.templates || []) { if (!TEMPLATES[t]) err(`guide ${id}: unknown template ${t}`); usedTemplates.add(t); }
   for (const l of g.links || []) if (!Array.isArray(l) || l.length !== 2 || !String(l[1]).startsWith("https://")) err(`guide ${id}: bad link ${JSON.stringify(l)}`);
+  for (const section of g.sections || []) if (!section.title || !section.body) err(`guide ${id}: section needs title and body`);
+  if (!g.templates?.length) err(`guide ${id}: every work item needs at least one blueprint document`);
   if (!g.what) err(`guide ${id}: missing 'what'`);
   if (!g.steps?.length) err(`guide ${id}: missing steps`);
 }
