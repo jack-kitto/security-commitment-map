@@ -1,6 +1,6 @@
 # Security Commitment Map design
 
-Approved world: a whiteboard workshop with a working commitment map. Preserve the staircase, yellow identity, factual content and all existing interactions. The previous editorial design is committed at 028e0a5. Handwriting animation is parked.
+Approved world: a whiteboard workshop with a working commitment map. Preserve the staircase, yellow identity, factual content and all existing interactions. The previous editorial design is committed at 7501755. Handwriting animation is parked.
 
 Palette: board #FAFAF6, marker #25312C and brand yellow #E8C766. Decision notes use #F5DA78, cost notes #DCE7D6 and risk notes #F4E2D9. Green #285548 supports links; clay #A13E26 labels open risk. Colours always accompany written labels.
 
