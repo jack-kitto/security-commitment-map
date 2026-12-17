@@ -1,0 +1,48 @@
+// Run: node scripts/blueprint-check.mjs (Python validates the ZIP independently).
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
+const c = { TextEncoder }; c.window = c; vm.createContext(c);
+for (const f of ['data/frameworks', 'data/tools', 'data/items', 'data/templates', 'data/guides', 'blueprint-model']) vm.runInContext(readFileSync(new URL(`../site/${f}.js`, import.meta.url), 'utf8'), c);
+const { Blueprint: B, ITEMS, TEMPLATES } = c.SCM;
+const items = ITEMS.filter(i => i.level <= 2);
+const docs = B.documents(items);
+assert.equal(new Set(docs.map(d => d.id)).size, docs.length, 'shared templates deduplicated');
+assert.equal(new Set(docs.map(d => d.file)).size, docs.length, 'document paths unique');
+assert.ok(docs.some(d => d.id === 'data-classification'));
+assert.ok(docs.some(d => d.id === 'role-access-matrix'));
+assert.ok(!docs.some(d => d.id === 'secrets-inventory'), 'higher-level documents excluded');
+const config = { items, level: 2, goals: ['iso'], done: ['mfa-critical'], omitted: ['data-inventory'], includeStack: false, stackText: 'SENSITIVE QUOTE MARKER', format: 'files' };
+const files = B.files(config);
+assert.ok(!files.some(f => f.name === 'documents/' + TEMPLATES['data-inventory'].file));
+assert.ok(!files.some(f => f.name === 'stack-and-budget.md'));
+assert.ok(files.every(f => !f.text.includes('SENSITIVE QUOTE MARKER')), 'excluded budget cannot leak');
+assert.ok(files.find(f => f.name === 'implementation-plan.md').text.includes('not included in this download'));
+assert.ok(files.find(f => f.name === 'README.md').text.includes('not a complete list'));
+assert.ok(!files.some(f => f.name.includes('profile') || f.name.includes('share-link')));
+assert.equal(B.files({ ...config, includeStack: true }).length, files.length + 1);
+assert.equal(B.files({ ...config, items: [], omitted: [], includeStack: false }).length, 3, 'empty scope still has manifest, plan and sources');
+const combined = B.files({ ...config, format: 'plan' });
+const plan = combined.find(f => f.name === 'security-plan.md')?.text;
+assert.ok(plan, 'combined format has security-plan.md');
+assert.deepEqual(combined.filter(f => f.name.startsWith('registers/')).map(f => f.name.slice(10)).sort(), docs.filter(d => d.file.endsWith('.csv') && d.id !== 'data-inventory').map(d => d.file).sort(), 'every selected CSV becomes a register file');
+assert.ok(!combined.some(f => f.name.startsWith('documents/') || f.name === 'implementation-plan.md'), 'no separate documents in combined format');
+for (const d of docs.filter(d => d.file.endsWith('.md') && d.id !== 'data-inventory')) assert.ok(plan.includes(d.body.split('\n')[0].replace(/^# /, '### ')), `policy inlined: ${d.id}`);
+assert.ok(!plan.includes(TEMPLATES['data-inventory'].name + ' |'), 'omitted register not summarised');
+assert.ok(!/^# /m.test(plan.split('\n').slice(1).join('\n').replace(/```[\s\S]*?```/g, '')), 'only one top-level heading outside code blocks');
+assert.ok(combined.every(f => !f.text.includes('SENSITIVE QUOTE MARKER')));
+assert.equal(B.crc32(new TextEncoder().encode('123456789')), 0xcbf43926, 'standard CRC-32 vector');
+assert.throws(() => B.zip([{ name: '../escape', text: 'x' }]));
+const directory = mkdtempSync(join(tmpdir(), 'scm-blueprint-'));
+try {
+  const path = join(directory, 'blueprint.zip');
+  const archiveFiles = [...files, { name: 'documents/rôle.md', text: 'Unicode ✓ · security → ownership' }];
+  writeFileSync(path, B.zip(archiveFiles));
+  const result = JSON.parse(execFileSync('python3', ['-c', 'import zipfile,json,sys\nwith zipfile.ZipFile(sys.argv[1]) as z:\n assert z.testzip() is None\n assert z.read("documents/rôle.md").decode("utf-8") == "Unicode ✓ · security → ownership"\n print(json.dumps(z.namelist()))', path], { encoding: 'utf8' }));
+  assert.equal(result.length, archiveFiles.length);
+  assert.deepEqual(new Set(result), new Set(archiveFiles.map(f => f.name)));
+} finally { rmSync(directory, { recursive: true }); }
+console.log('✓ blueprint scoping, shared documents, exclusions, privacy, empty scope, CRC and standard ZIP extraction');
