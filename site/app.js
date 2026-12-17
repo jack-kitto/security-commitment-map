@@ -22,7 +22,7 @@
   };
   const STEPS = [
     { title: "About your organisation", sub: "Size and location change which standards matter.", fields: ["size", "region"] },
-    { title: "Your stack", sub: "So we can suggest tools that fit what you already use.", fields: ["identity", "devices", "os", "cloud"] },
+    { title: "Your environment", sub: "So we can suggest tools that fit what you already use.", fields: ["identity", "devices", "os", "cloud"] },
     { title: "What you build and hold", sub: "Software and sensitive data add their own work items and standards.", fields: ["builds", "data"] },
     { title: "Where you are today", sub: "Tick what's genuinely in place now. It becomes level 00, so the map starts from reality.", baseline: true },
     { title: "What you're aiming for", sub: "Pre-selected from your answers. Change them any time in the Frameworks section.", goals: true },
@@ -82,6 +82,8 @@
       os: arr(p.os, Q.os.opts.map((o) => o[0])), cloud: arr(p.cloud, Q.cloud.opts.map((o) => o[0])),
       builds: arr(p.builds, Q.builds.opts.map((o) => o[0])), data: arr(p.data, Q.data.opts.map((o) => o[0])),
       done: arr(p.done, ITEMS.map((i) => i.id)), goals: arr(p.goals, FRAMEWORKS.map((f) => f.id)),
+      stack: SCM.Stack.sanitise(p.stack),
+      blueprintOmit: arr(p.blueprintOmit, Object.keys(TEMPLATES)), blueprintBudget: p.blueprintBudget !== false, blueprintFormat: p.blueprintFormat === 'files' ? 'files' : 'plan',
     };
   }
   const validRef = (ref) => {
@@ -343,6 +345,7 @@
 
     renderFrameworks(m, lv, prev);
     renderItems(m, lv, isNew);
+    renderRoadmap(m, lv);
   }
 
   function effortLabel(w) {
@@ -417,6 +420,50 @@
       return rows ? `<div class="cat"><h4>${esc(cat)}</h4>${rows}</div>` : "";
     }).join("");
   }
+  // Roadmap: levels as phases, work items as steps, a checkpoint closing each phase. Shows one level past the plan as a preview.
+  function renderRoadmap(m, lv) {
+    const last = Math.min(LEVELS.length - 1, Math.max(lv, 1) + (lv < LEVELS.length - 1 ? 1 : 0));
+    const goals = m.fws.filter((f) => f.goal);
+    let n = 0, total = 0, doneCount = 0;
+    const phases = [];
+    for (let l = 1; l <= last; l++) {
+      const steps = m.items.filter((it) => it.level === l);
+      if (!steps.length) continue;
+      const preview = l > lv, finished = steps.filter((it) => m.done.has(it.id)).length;
+      if (!preview) { total += steps.length; doneCount += finished; }
+      const docs = [...new Set(steps.flatMap((it) => GUIDES[it.id]?.templates || []))].map((id) => TEMPLATES[id].name);
+      const decisions = steps.filter((it) => it.decision);
+      const stepHtml = steps.map((it) => {
+        const done = m.done.has(it.id), g = GUIDES[it.id] || {};
+        n++;
+        return `<li class="rm-step ${done ? "done" : ""}">
+          <button class="rm-dot" type="button" data-done="${it.id}" aria-pressed="${done}" aria-label="${done ? "Mark not done" : "Mark done"}: ${esc(it.title)}">${done ? "✓" : n}</button>
+          <div class="rm-body"><div class="rm-meta">${esc(it.cat)} · ${esc(EFFORTS[it.effort].label)} · ${esc(COSTS[it.cost].label)}</div>
+            ${lnk(`item:${it.id}`, esc(it.title), "title")}
+            ${it.decision ? `<div class="decision">${esc(it.decision)}</div>` : ""}
+            ${g.done?.length ? `<div class="rm-done"><span>Done when</span><ul>${g.done.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>` : ""}
+          </div></li>`;
+      }).join("");
+      const coverage = goals.map((f) => `<li><strong>${esc(f.short)}</strong> ${Math.round(f.score(l) * 100)}% · ${statusLabel(f.score(l))}</li>`).join("");
+      phases.push(`<li class="rm-phase ${preview ? "preview" : ""}">
+        <div class="rm-head"><span class="rm-level">Phase 0${l}</span><h4>${esc(LEVELS[l].name)}</h4><p>${esc(LEVELS[l].desc)}</p>
+          <div class="rm-progress" role="img" aria-label="${finished} of ${steps.length} steps done"><span style="width:${Math.round((finished / steps.length) * 100)}%"></span></div>
+          <small>${finished} of ${steps.length} steps done${preview ? ` · beyond your plan (level 0${lv})` : ""}</small></div>
+        <ol class="rm-steps">${stepHtml}</ol>
+        <div class="rm-checkpoint ${finished === steps.length ? "reached" : ""}"><div class="rm-flag" aria-hidden="true">${finished === steps.length ? "✓" : "⚑"}</div><div>
+          <h5>Checkpoint · ${esc(LEVELS[l].short)} ${finished === steps.length ? "reached" : `· ${steps.length - finished} step${steps.length - finished === 1 ? "" : "s"} to go`}</h5>
+          <div class="rm-check-grid">
+            ${decisions.length ? `<div><span>Decisions approved</span><ul>${decisions.map((it) => `<li>${esc(it.decision)}</li>`).join("")}</ul></div>` : ""}
+            ${docs.length ? `<div><span>Documents in place</span><ul>${docs.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>` : ""}
+            ${coverage ? `<div><span>Goal coverage at this point</span><ul>${coverage}</ul></div>` : ""}
+          </div>
+          ${!preview && l < lv ? `<p class="fine">Hold a short review before starting phase 0${l + 1}: confirm the evidence for each “done when”, record exceptions, then move on.</p>` : ""}
+        </div></div></li>`);
+    }
+    $("roadmapSummary").textContent = `${doneCount} of ${total} steps done · ${Math.max(lv, 1)} phase${Math.max(lv, 1) > 1 ? "s" : ""} to level 0${Math.max(lv, 1)}`;
+    $("roadmapList").innerHTML = phases.join("");
+  }
+  $("roadmapList").addEventListener("click", (e) => { const b = e.target.closest("[data-done]"); if (b) toggleDone(b.dataset.done); });
   $("items").addEventListener("click", (e) => {
     const b = e.target.closest("[data-done]");
     if (!b) return;
@@ -495,8 +542,24 @@
   }
   $("fwGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-goal]"); if (b) toggleGoal(b.dataset.goal); });
 
-  function renderAll() { renderProfile(); renderMap(); renderTools(); renderFwGrid(); if (detail) renderDetail(); }
-  function setLevel(i) { level = i; persist(); renderMap(); renderFwGrid(); if (detail) renderDetail(); }
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-add-stack]");
+    if (!button) return;
+    const added = SCM.addStackTool(button.dataset.addStack);
+    closeDetail();
+    $("stack").scrollIntoView({ behavior: "instant" });
+    toast(added ? "Added to the stack. Check its scope, plan and budget." : "This tool already supports your selected stack.");
+  });
+  function renderStack() { SCM.renderStack({ profile, level, items: model().items, download, onChange: (stack) => { profile.stack = stack; persist(); } }); }
+  function renderBlueprint() {
+    const m = model();
+    SCM.renderBlueprint({ profile, level, items: m.items.filter((it) => m.inc(it, level)), download,
+      onOmit: (ids) => { profile.blueprintOmit = ids; persist(); },
+      onBudget: (include) => { profile.blueprintBudget = include; persist(); },
+      onFormat: (format) => { profile.blueprintFormat = format; persist(); renderBlueprint(); } });
+  }
+  function renderAll() { renderProfile(); renderMap(); renderTools(); renderFwGrid(); renderStack(); renderBlueprint(); if (detail) renderDetail(); }
+  function setLevel(i) { level = i; persist(); renderMap(); renderFwGrid(); renderStack(); renderBlueprint(); if (detail) renderDetail(); }
   $("lvl").addEventListener("input", (e) => { pauseLadderScroll(); showLadderPreview(+e.target.value); });
   $("showOut").addEventListener("change", (e) => { ui.showOut = e.target.checked; renderMap(); });
   $("showAllFw").addEventListener("change", (e) => { ui.showAllFw = e.target.checked; renderMap(); });
@@ -627,7 +690,7 @@
       return `<li><a href="${esc(url)}" target="_blank" rel="noopener">${favicon(host, host)}<span>${esc(title)}<small>${esc(host)}</small></span><span class="ext">↗</span></a></li>`;
     }).join("");
 
-    const terms = findTerms([it.title, it.detail, it.decision, g.what, g.why, ...(g.steps || []), ...(g.missed || []), ...(g.faq || []).flat()].filter(Boolean).join(" \n "));
+    const terms = findTerms([it.title, it.detail, it.decision, g.what, g.why, g.concepts, g.implementation, g.roles, g.options, ...(g.sections || []).map((s) => s.body), ...(g.steps || []), ...(g.missed || []), ...(g.faq || []).flat()].filter(Boolean).join(" \n "));
     const related = m.items.filter((x) => x.cat === it.cat && x.id !== it.id).sort((a, b) => Math.abs(a.level - it.level) - Math.abs(b.level - it.level)).slice(0, 6).sort((a, b) => a.level - b.level);
 
     return `
@@ -645,6 +708,12 @@
       <p class="d-lead">${annotate(g.what || it.detail, seen)}</p>
       ${g.what ? `<p class="muted">${annotate(it.detail, seen)}</p>` : ""}
       ${section("Why it matters", `${g.why ? `<p>${annotate(g.why, seen)}</p>` : ""}<div class="callout risk"><b>If you skip it</b><p>${esc(it.risk)}</p></div>`)}
+      ${(g.sections || []).map((s) => section(esc(s.title), richText(s.body, seen))).join("")}
+      ${g.scenario ? SCM.renderDeveloperScenario() : ""}
+      ${section("How the concepts fit together", g.concepts ? richText(g.concepts, seen) : "")}
+      ${section("Tools and services by job", g.implementation ? richText(g.implementation, seen) : "")}
+      ${section("Match the workspace to the task", g.roles ? richText(g.roles, seen) : "")}
+      ${section("Compare the delivery options", g.options ? richText(g.options, seen) : "")}
       ${section("Common questions", g.faq ? g.faq.map(([q, ans]) => `<details class="faq"><summary>${esc(q)}</summary>${richText(ans, seen)}</details>`).join("") : "")}
       ${section("Commonly missed", g.missed ? `<ul class="missed">${g.missed.map((x) => `<li>${annotate(x, seen)}</li>`).join("")}</ul>` : "", "missed-sec")}
       ${it.decision ? section("What leadership has to agree", `<div class="callout dec"><p>${esc(it.decision)}</p></div>`) : ""}
@@ -685,7 +754,7 @@
         <p class="eyebrow">${esc(t.cat)} · ${esc(TOOL_KINDS[t.kind])}</p>
         <div class="tool-title">${icon(t, "big")}<h2>${esc(t.name)}</h2></div>
         <div class="d-tags"><span class="kind ${t.kind}">${esc(TOOL_KINDS[t.kind])}</span>${popBadge(t)}<span class="tag ${fit ? "status in" : ""}">${fit ? "Fits your stack" : "Check fit"}</span></div>
-        <div class="d-actions"><a class="btn small" href="${esc(t.url)}" target="_blank" rel="noopener">Visit ${esc(domainOf(t))} ↗</a><button type="button" class="btn small ghost" data-copy-link>Copy link</button></div>
+        <div class="d-actions"><a class="btn small" href="${esc(t.url)}" target="_blank" rel="noopener">Visit ${esc(domainOf(t))} ↗</a>${t.kind !== "guide" ? `<button type="button" class="btn small ghost" data-add-stack="${t.id}">Add to implementation stack</button>` : ""}<button type="button" class="btn small ghost" data-copy-link>Copy link</button></div>
       </header>
       <p class="d-lead">${esc(t.desc)}</p>
       <p class="muted">${esc(fitsTxt)}</p>
@@ -847,7 +916,7 @@
     a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  $("share").addEventListener("click", () => copy(shareUrl(), "Share link copied. It contains your answers, nothing else."));
+  $("share").addEventListener("click", () => copy(shareUrl(), "Share link copied. It includes your setup, stack and budget inputs."));
 
   function rowsForExport() {
     const m = model();
@@ -897,7 +966,7 @@
   level = fromHash.level ?? (stored && Number.isInteger(stored.level) ? stored.level : 2);
   detail = fromHash.detail;
   if (profile) { persist(); renderAll(); }
-  else { detail = null; isExample = true; profile = sanitise(EXAMPLE); renderAll(); }
+  else { detail = null; isExample = true; profile = sanitise(EXAMPLE); history.replaceState(ourState(0), "", location.href); renderAll(); }
 
   // Back/forward only moves between detail panels; older history entries carry stale answers,
   // so keep the in-memory profile and level and rewrite the entry to match.

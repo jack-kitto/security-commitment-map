@@ -10,6 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="stack-builder.css">
 </head>
 <body>
 <a class="skip" href="#map" data-scroll="map">Skip to the map</a>
@@ -22,6 +24,9 @@
     <nav class="top-links" aria-label="Sections">
       <a href="#map" data-scroll="map">Map</a>
       <a href="#work" data-scroll="work">Work items</a>
+      <a href="#stack" data-scroll="stack">Build a stack</a>
+      <a href="#roadmap" data-scroll="roadmap">Roadmap</a>
+      <a href="#blueprint" data-scroll="blueprint">Blueprint</a>
       <a href="#tools" data-scroll="tools">Tools</a>
       <a href="#frameworks" data-scroll="frameworks">Frameworks</a>
       <a href="#field-notes" data-scroll="field-notes">Field notes</a>
@@ -36,7 +41,7 @@
     <div>
       <h1>Make security<br><em>mean something.</em></h1>
       <p class="intro">What does taking security seriously actually ask of you? Explore the work, ownership and ongoing cost behind each level of commitment. See what it protects, and what remains exposed.</p>
-      <div class="hero-actions"><button class="btn" id="startSetup" type="button">Build your map <span aria-hidden="true">↗</span></button><a href="#map" data-scroll="map">Explore the example</a></div>
+      <div class="hero-actions"><button class="btn" id="startSetup" type="button">Build your map <span aria-hidden="true">↗</span></button><a href="#map" data-scroll="map">Explore the example</a><a href="#stack" data-scroll="stack">Build an implementation stack</a></div>
       <p class="hero-footnote">Free and open source. No account. Built for organisations of any size.</p>
     </div>
     <aside class="profile-card" aria-label="Your setup">
@@ -95,7 +100,7 @@
       <section class="panel risky"><h3>Risks still open</h3><div id="risks"></div></section>
     </div>
 
-    <p class="map-caveat">This is a planning map, not an assessment. Included work is a commitment to implement and maintain it. Coverage estimates do not establish compliance.</p>
+    <p class="map-caveat">This is a planning map, not an assessment. Levels group a suggested sequence of commitments, not a universal shopping list. Choose implementations for your risks and obligations; framework-specific requirements still apply. Included work must be implemented and maintained. Coverage estimates do not establish compliance.</p>
     <section class="block" id="fwBlock">
       <div class="block-head">
         <h3>Where this gets you</h3>
@@ -110,6 +115,7 @@
         <h3 id="itemcount">Work items</h3>
         <div class="row-actions">
           <label class="toggle"><input type="checkbox" id="showOut" checked> Show what's left out</label>
+          <a class="btn small ghost" href="#blueprint" data-scroll="blueprint">Get blueprint</a>
           <button class="btn small ghost" id="exportMd" type="button">Copy as Markdown</button>
           <button class="btn small ghost" id="exportCsv" type="button">Download CSV</button>
           <button class="btn small ghost" id="print" type="button">Print / PDF</button>
@@ -118,7 +124,20 @@
       <p class="fine">Open any item for a step-by-step guide, templates and resources. Tick anything you already do and it counts from level 00. Tool chips open details and free alternatives; a green dot means free or open source.</p>
       <div id="items"></div>
     </section>
+
+    <section class="block" id="roadmap" aria-labelledby="roadmapTitle">
+      <div class="block-head"><h3 id="roadmapTitle">Roadmap</h3><p class="fine" id="roadmapSummary"></p></div>
+      <p class="fine">Your plan as a sequence: each phase is a commitment level, each step a work item with what “done” looks like, and each checkpoint the decisions, documents and coverage you should have before moving on. Tick steps as you go.</p>
+      <ol class="roadmap" id="roadmapList"></ol>
+    </section>
   </main>
+
+  <section class="stack-builder" id="stack" aria-labelledby="stackTitle">
+    <div class="stack-heading"><h2 id="stackTitle">Build the stack behind the plan.</h2><p>Choose the tools, services and products to put the work into practice. Compare the gaps and the cost of running it.</p></div>
+    <div id="stackBuilder"></div>
+  </section>
+
+  <section class="blueprint-builder" id="blueprint" aria-label="Download your security blueprint"><div id="blueprintBuilder"></div></section>
 
   <section class="field-notes" id="field-notes" aria-labelledby="notesTitle">
     <div class="notes-heading"><h2 id="notesTitle">Feeling secure.<br><em>Being secure.</em></h2><p>Security becomes useful when you can say what you are protecting, what could harm it, and what you are doing about it.</p></div>
@@ -148,7 +167,7 @@
   <footer class="block about" id="about">
     <div>
       <h2 class="section-title">This is a map, not an assessment</h2>
-      <p>Status is self-reported and coverage is an estimate from a coarse mapping, not a certification or professional advice. Costs are relative tags, never prices: check current pricing yourself. Framework names belong to their publishers; requirements are paraphrased and linked to the primary source with the version we mapped against.</p>
+      <p>Status is self-reported and coverage is an estimate from a coarse mapping, not a certification or professional advice. Work-item costs use relative tags. The stack builder combines dated USD list prices with your budget inputs; unknown costs are excluded from its partial subtotals. Check current pricing and terms yourself. Framework names belong to their publishers; requirements are paraphrased and linked to the primary source with the version we mapped against.</p>
       <p>Everything runs in your browser. Your answers are stored in this browser and in the share link only; nothing is sent to a server. Tool logos are loaded from DuckDuckGo's favicon service.</p>
     </div>
     <div>
@@ -196,6 +215,11 @@
 <script src="data/items.js"></script>
 <script src="data/templates.js"></script>
 <script src="data/guides.js"></script>
+<script src="data/stacks.js"></script>
+<script src="stack-model.js"></script>
+<script src="stack-builder.js"></script>
+<script src="blueprint-model.js"></script>
+<script src="blueprint.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
